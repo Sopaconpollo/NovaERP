@@ -1,0 +1,48 @@
+{
+  "name": "novaerp-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fundamentos HTTP de NovaERP",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "node --watch -r ts-node/register src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node -r ts-node/register src/main.ts",
+    "start:prod": "node dist/src/main.js",
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand",
+    "test:e2e": "jest --config test/jest-e2e.cjs --runInBand",
+    "test:cov": "jest --config test/jest-coverage.cjs --coverage --runInBand"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/config": "4.0.4",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "@nestjs/swagger": "11.4.8",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "express": "5.2.1",
+    "helmet": "8.3.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@nestjs/testing": "11.2.12",
+    "@types/express": "5.0.6",
+    "@types/jest": "30.0.0",
+    "@types/node": "24.19.4",
+    "@types/supertest": "7.2.1",
+    "eslint": "10.16.0",
+    "jest": "30.4.2",
+    "supertest": "7.3.2",
+    "ts-jest": "29.4.15",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

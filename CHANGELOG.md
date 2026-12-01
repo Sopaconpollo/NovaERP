@@ -17,11 +17,16 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 - `.gitattributes` en la raíz y `robots.txt` público para evitar indexar la versión preliminar.
 - Pruebas iniciales de layout, navegación, dashboard, 404, conectividad y módulos pendientes.
 
+- Fundamentos del backend NestJS y Express con configuración validada, salud del proceso, contrato de errores, Helmet, CORS y OpenAPI configurable.
+- Pruebas Jest y Supertest sobre el mismo bootstrap HTTP utilizado en ejecución local.
+
 ### Changed
 
 - N/A.
 
 ### Fixed
+
+- Contrato HTTP de errores con rutas públicas conservadas, segmentos privados redactados y regresiones de identidad de solicitud.
 
 - Menú móvil con diálogo modal nativo, foco de teclado y cierre con Escape.
 - Rutas de módulos canónicas en minúsculas, encabezados principales por pantalla y exclusión de la API del fallback offline.
@@ -40,7 +45,7 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 
 ## [0.1.0] — Planificada
 
-Fundamentos, PWA e infraestructura. Frontend en revisión e infraestructura pendiente; ver `docs/roadmap.md`.
+Fundamentos, PWA e infraestructura. Frontend integrado, API inicial en revisión e infraestructura de datos pendiente; ver `docs/roadmap.md`.
 
 ## [0.2.0] — Planificada
 

@@ -1,10 +1,10 @@
 # Roadmap — NovaERP
 
-Versiones planificadas. La documentación fundacional y el frontend PWA existen. Los alcances detallados se definirán y aprobarán antes de iniciar cada versión.
+Versiones planificadas. La documentación fundacional y el frontend PWA están integrados. Los fundamentos HTTP del backend se encuentran en revisión. Los alcances detallados se definirán y aprobarán antes de iniciar cada versión.
 
 | Versión | Etapa | Estado |
 |---|---|---|
-| v0.1.0 | Fundamentos, PWA e infraestructura | Frontend PWA en revisión; infraestructura pendiente |
+| v0.1.0 | Fundamentos, PWA e infraestructura | Frontend PWA integrado, backend HTTP en revisión e infraestructura de datos pendiente |
 | v0.2.0 | Empresas, usuarios y permisos | Planificada |
 | v0.3.0 | Contactos y catálogo | Planificada |
 | v0.4.0 | Cotizaciones y ventas | Planificada |
@@ -17,7 +17,7 @@ Versiones planificadas. La documentación fundacional y el frontend PWA existen.
 
 ## Notas de alcance por etapa
 
-- **v0.1.0:** bases del proyecto, estructura PWA e infraestructura necesaria, sin funcionalidades de negocio. GitHub Actions queda para una fase posterior de infraestructura. Docker se pospone a la fase de infraestructura de base de datos dentro de esta etapa.
+- **v0.1.0:** bases del proyecto, estructura PWA e infraestructura necesaria, sin funcionalidades de negocio. La próxima fase de infraestructura evaluará PostgreSQL y Prisma. GitHub Actions queda para una fase posterior de infraestructura. Docker se pospone a la fase de infraestructura de base de datos dentro de esta etapa.
 - **v0.2.0:** multi-tenancy, autenticación, roles y permisos con autorización en servidor.
 - **v0.3.0:** clientes, proveedores, productos y servicios.
 - **v0.4.0:** cotizaciones, proformas no fiscales, órdenes de venta y remisiones.

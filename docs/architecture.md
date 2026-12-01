@@ -23,7 +23,7 @@
 
 ```
 frontend/   aplicación React/Vite/TypeScript y PWA
-backend/    aplicación NestJS/TypeScript (vacía en esta fase)
+backend/    API NestJS/TypeScript con Express, salud y OpenAPI
 database/   esquema Prisma, migraciones y datos semilla (vacía en esta fase)
 scripts/    generador de iconos PWA
 docs/       documentación del producto y del proyecto
@@ -56,7 +56,25 @@ docs/       documentación del producto y del proyecto
 - Política de caché: precache exclusivamente de recursos estáticos públicos (JS, CSS, HTML, SVG, PNG y fuentes). El fallback excluye `/api` y sus subrutas. Sin `runtimeCaching` de APIs, sin documentos privados, credenciales ni datos financieros en caché; sin IndexedDB para información empresarial sensible y sin sincronización en segundo plano.
 - Actualización controlada mediante `registerType: 'prompt'`: la nueva versión se aplica solo después de la confirmación de la usuaria.
 - Versiones fijadas: React 19.3.1, Vite 8.4.0, TypeScript 5.9.3, Tailwind 4.3.5, vite-plugin-pwa 2.0.0 y Vitest 5.1.2, verificadas con Node 24.18. No se usaron `--force` ni `--legacy-peer-deps`.
-- `npm audit`: cuatro avisos moderados en dependencias transitivas de build de `vite-plugin-pwa` (`workbox-build`, `glob`, `minimatch`). Las versiones corregidas quedan fuera de los rangos de Workbox 7.4.1 y glob 11.1.0. El riesgo residual corresponde a la compilación. Usar patrones estáticos controlados por el repositorio, compilar código de confianza y volver a evaluar cuando Workbox publique rangos compatibles.
+- `npm audit`: cuatro avisos moderados en dependencias transitivas de build de `vite-plugin-pwa` (`workbox-build`, `glob`, `minimatch`). Las versiones corregidas quedan fuera de los rangos de Workbox 7.4.1 y glob 11.1.0. El riesgo residual corresponde a la compilación. Usar patrones estáticos controlados por el repositorio, compilar código de confianza y volver a evaluar cuando Workbox publique rangos compatibles, antes de v0.1.0 y antes de cualquier despliegue público.
+
+## Backend HTTP (Fase 0.4)
+
+- Monolito modular en NestJS con Express. `src/bootstrap/` configura HTTP para producción y E2E. `src/config/` valida el entorno. `src/common/filters/` normaliza errores y `src/modules/health/` contiene el único módulo funcional. `test/` contiene las pruebas E2E. Se usa TypeScript directamente para compilar y Node para iniciar el servicio, por lo que la CLI de Nest no es necesaria.
+- NestJS 11.2.12, Express 5.2.1, Swagger 11.4.8, Config 4.0.4, Helmet 8.3.0, TypeScript 5.9.3, ESLint 10.16.0, Jest 30.4.2 y Supertest 7.3.2. NestJS 11 permite conservar el flujo CommonJS de Jest y TypeScript sin opciones experimentales. Las versiones son estables y se fijan en el lockfile. Node 24 cumple los requisitos de esas herramientas y TypeScript 5.9 coincide con el frontend y con los rangos de Swagger, typescript-eslint y ts-jest.
+- Prefijo REST `/api`. Salud reporta únicamente disponibilidad HTTP, versión del paquete y hora UTC. El filtro usa `statusCode`, `error`, `message`, `path`, `timestamp` y `requestId`. Usa la plantilla de Express si hay una ruta registrada, incluido el prefijo global `/api`. En errores sin ruta registrada lee `originalUrl`, descarta la consulta y conserva solo `/api` y su primer segmento si aparece en la lista pública (`health`, `docs`, `docs-json`, `ruta-inexistente`). Los demás segmentos no vacíos se sustituyen por `:redacted`, incluso si parecen nombres legibles o están codificados. Así, `/api/ruta-inexistente` se conserva sin divulgar segmentos de origen desconocido. La respuesta tampoco refleja cuerpos ni mensajes internos. El servidor genera un UUID v4 por solicitud, ignora todo `X-Request-Id` entrante y devuelve el UUID en `X-Request-Id` y en `requestId` de los errores.
+- Helmet mantiene sus protecciones, Swagger se deshabilita por defecto en producción y CORS admite únicamente orígenes configurados y sin credenciales. Se limita JSON a 100 KiB, se rechazan campos desconocidos y se desactiva la conversión implícita de tipos. El proceso atiende señales de cierre del entorno.
+- Swagger UI en `/api/docs` y OpenAPI en `/api/docs-json`, disponibles solo cuando Swagger está habilitado. El contrato documenta salud y el esquema común de errores.
+- La API carece de persistencia y autenticación. Se usa en loopback para desarrollo y no está preparada para exposición pública o datos reales. La siguiente etapa de infraestructura incorporará PostgreSQL y Prisma preservando precisión decimal, aislamiento multiempresa, auditoría y trazabilidad.
+
+### Verificación local y dependencias
+
+- Backend verificado con Node 24.18.0 y npm 11.16.0. Pasaron instalación reproducible, lint, comprobación de tipos, compilación, 14 pruebas unitarias y 14 E2E. El reporte integrado cubre el 98.34% de líneas y el 92.22% de ramas. El arranque de `main.ts` se verifica por separado con el proceso compilado.
+- La auditoría del backend reportó diez entradas moderadas de desarrollo y cero al excluir desarrollo. Las entradas representan dos avisos directos y ocho paquetes señalados por dependencia transitiva.
+  - `glob@10.5.0` entra por `jest@30.4.2` → `@jest/core@30.4.2` → `@jest/reporters@30.4.1`, `jest-config@30.4.2` o `jest-runtime@30.4.2` → `glob`. Las tres rutas requieren `glob@^10.5.0`. El aviso [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) indica correcciones en 13.0.7 y 14.0.2 para sus respectivas ramas.
+  - `glob@10.5.0` requiere `minimatch@^9.0.4` y el lockfile resuelve `9.0.9`. El aviso [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) indica corrección en 11.0.1.
+  - Las demás entradas son `jest`, `jest-cli`, `@jest/core`, `@jest/reporters`, `jest-config`, `jest-runtime`, `jest-circus` y `jest-runner`. Las versiones corregidas quedan fuera de los rangos actuales. Resolver Jest 30.5.2 en una copia del lockfile elevó el total a 18 moderadas e introdujo [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c). Se conservaron las dependencias y el lockfile del backend.
+  - El riesgo residual afecta la disponibilidad de herramientas de pruebas cuando procesan patrones o árboles no confiables. Su aceptación es provisional y requiere revisión del supervisor. Ejecutar la suite con código, patrones y árboles de archivos de confianza, y volver a auditar antes de publicar o al actualizar Jest.
 
 ## Integración y despliegue
 

@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": true,
+    "types": [
+      "node"
+    ],
+    "noEmitOnError": true
+  },
+  "exclude": [
+    "dist",
+    "node_modules",
+    "test",
+    "**/*.spec.ts"
+  ]
+}

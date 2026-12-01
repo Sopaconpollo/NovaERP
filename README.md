@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-**Fases 0.3 y 0.3.1 — Frontend y PWA.** Ya existe una aplicación React/Vite/TypeScript con diseño responsive, navegación, dashboard vacío y service worker. **El backend, la base de datos, la autenticación y las funcionalidades de negocio siguen sin implementarse.**
+**Fase 0.4 — Fundamentos del backend.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La base de datos, la autenticación y las funcionalidades de negocio siguen pendientes.
 
 ## Propósito
 
@@ -17,7 +17,7 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 | Frontend | React, Vite, TypeScript estricto |
 | Estilos | Tailwind CSS, shadcn/ui |
 | PWA | vite-plugin-pwa |
-| Backend | NestJS, TypeScript (aún no inicializado) |
+| Backend | NestJS, TypeScript estricto, Express |
 | Base de datos | PostgreSQL, independiente del proveedor de alojamiento |
 | ORM | Prisma (aún no inicializado) |
 | API | REST, documentada con OpenAPI/Swagger |
@@ -51,7 +51,7 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 │   ├── index.html
 │   ├── public/            (favicon.svg, icons/, robots.txt)
 │   └── src/               (app, components, layouts, features, pages, hooks, lib, styles, types, test)
-├── backend/               (vacía, .gitkeep)
+├── backend/               (NestJS, configuración, módulo de salud y pruebas)
 ├── database/              (vacía, .gitkeep)
 └── scripts/               (generador original de iconos PWA)
 ```
@@ -88,6 +88,31 @@ npm run preview -- --port 4173
 ```
 
 Luego abrir `http://localhost:4173`.
+
+## Puesta en marcha del backend
+
+Desde `backend/` con Node.js 24:
+
+```bash
+npm ci
+npm run dev
+```
+
+Usa `backend/.env.example` como plantilla para `backend/.env` cuando quieras cambiar la configuración. El archivo local está ignorado por Git.
+
+| Variable | Predeterminado | Valores |
+|---|---|---|
+| `NODE_ENV` | `development` | `development`, `test` o `production`. |
+| `PORT` | `3000` | Entero de 1 a 65535. |
+| `HOST` | `127.0.0.1` | Dirección IP o `localhost`. |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` en desarrollo y lista vacía en otros entornos | Orígenes HTTP(S) canónicos separados por comas, sin rutas ni comodines. |
+| `SWAGGER_ENABLED` | `true` en desarrollo y `false` en otros entornos | `true` o `false`. |
+
+- `GET /api/health` devuelve la salud del proceso HTTP y `Cache-Control: no-store`.
+- `GET /api/docs` y `GET /api/docs-json` sirven Swagger UI y el documento OpenAPI cuando se habilitan.
+- `npm run start` inicia el código TypeScript sin observación. Para probar el artefacto compilado usa `npm run build` y `npm run start:prod`.
+
+La API es para desarrollo local. Aún carece de autenticación y persistencia y no está preparada para exposición pública ni datos empresariales reales. El frontend y el backend se ejecutan por separado.
 
 ## PWA y política de caché
 
