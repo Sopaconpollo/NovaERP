@@ -54,6 +54,12 @@ Antes de proponer cualquier commit, revisar `git status` y `git diff --stat` par
 
 Desde `frontend/`, usar Node.js 24 y ejecutar `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm audit`. Usar `npm run dev` para desarrollo y `npm run preview` después de compilar para comprobar el service worker.
 
+## Comandos locales del backend
+
+Desde `backend/`, ejecutar `npm ci` con Node.js 24. Para iterar, usar `npm run dev`. Verificar con `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run test:cov`, `npm run build`, `npm audit` y `npm audit --omit=dev`. Las pruebas E2E comparten el bootstrap HTTP con la aplicación. El lint de verificación no reescribe archivos.
+
+Para verificar el artefacto local, arrancar con `npm run start:prod` después de compilar. Comprobar salud, documentación si está habilitada y el contrato 404. Detener el proceso al terminar. Para configurar el entorno, usar la plantilla `backend/.env.example`.
+
 ## Aprobación
 
 El supervisor de arquitectura revisa cada entrega. El avance a la siguiente fase requiere su aprobación explícita.
