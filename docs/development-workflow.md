@@ -1,0 +1,59 @@
+# Flujo de desarrollo — NovaERP
+
+## Estado actual
+
+Repositorio: `https://github.com/Sopaconpollo/NovaERP.git`. Al iniciar la Fase 0.2 el remoto estaba vacío (sin branches, commits ni archivos), por lo que no existía historial que preservar ni sobrescribir. El commit fundacional se publica directamente en `main`; a partir de la siguiente fase todo trabajo se realiza en ramas `feature/*` y se integra mediante pull requests revisadas.
+
+## Ramas
+
+- `main`: rama principal, protegida. El commit fundacional se realizó directamente por autorización excepcional; en adelante solo recibe cambios mediante PR revisada y aprobada.
+- `feature/*`: una rama por unidad de trabajo (ejemplo: `feature/project-foundation`).
+- No se realizan `push`, `merge` ni commits sin aprobación del supervisor de arquitectura.
+- No crear repositorios remotos duplicados.
+
+## Commits
+
+Usar commits convencionales en español o inglés, con prefijo claro:
+
+- `docs:` documentación.
+- `feat:` nueva funcionalidad.
+- `fix:` corrección.
+- `test:` pruebas.
+- `chore:` tareas de mantenimiento.
+
+Commit fundacional aprobado y ejecutado en esta fase:
+
+```
+docs: establish NovaERP product and architecture foundations
+```
+
+Antes de proponer cualquier commit, revisar `git status` y `git diff --stat` para confirmar que solo se incluyen archivos del alcance aprobado.
+
+## Versiones y herramientas
+
+- Node.js 24 según `.nvmrc`; npm como gestor de paquetes inicial.
+- Compatibilidad de dependencias con Node 24 debe verificarse antes de fijarlas.
+- Docker pospuesto a la fase de infraestructura de base de datos.
+- No instalar dependencias ni frameworks sin aprobación.
+
+## Calidad
+
+- Toda funcionalidad se entrega con pruebas (Jest/Vitest/Playwright según la capa).
+- API REST documentada con OpenAPI/Swagger.
+- CI con GitHub Actions una vez existan proyectos ejecutables.
+- Reglas monetarias, de aislamiento entre empresas y de reversión requieren cobertura explícita.
+
+## Seguridad
+
+- `.env` y variantes están ignorados por Git; usar `.env.example` sin valores reales como plantilla.
+- No almacenar información financiera sensible en la caché de la PWA ni permitir operaciones financieras definitivas sin conexión en el MVP.
+- Nunca incluir credenciales, tokens, datos personales ni datos empresariales reales en commits, logs o informes.
+- Revisar `git diff` buscando secretos antes de cualquier commit.
+
+## Comandos locales (a definir cuando se inicialicen los proyectos)
+
+Los scripts `npm run dev`, `npm test` y similares **aún no existen**: se crearán en la fase de infraestructura. Hasta entonces, no ejecutar instalaciones ni comandos de desarrollo.
+
+## Aprobación
+
+El supervisor de arquitectura revisa cada entrega. El avance a la siguiente fase requiere su aprobación explícita.
