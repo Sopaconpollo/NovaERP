@@ -1,0 +1,13 @@
+# Normalizar finales de línea en archivos de texto
+* text=auto eol=lf
+
+# Preservar formatos binarios sin conversión
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

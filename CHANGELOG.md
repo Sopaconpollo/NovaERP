@@ -10,6 +10,12 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 - `README.md`, `AGENTS.md`, `.gitignore` y `.nvmrc` (Node.js 24).
 - Carpetas vacías `frontend/`, `backend/`, `database/` y `scripts/` con `.gitkeep`.
 - Commit fundacional publicado en `main` sobre un repositorio remoto que no tenía commits ni archivos previos.
+- Frontend base: React 19, Vite 8, TypeScript estricto, Tailwind CSS 4, componentes estilo shadcn/ui, React Router 7, Lucide, ESLint 10, Vitest 5 y Testing Library.
+- Layout responsive con menú lateral, navegación móvil, barra superior, identidad visual provisional e indicador de conectividad.
+- Dashboard con estados vacíos y sin cifras ficticias; rutas de los diez módulos con estado «Módulo en desarrollo» y página 404.
+- PWA con manifiesto `es-CO`, iconos originales 192/512 y maskable, service worker, pantalla sin conexión y actualización controlada.
+- `.gitattributes` en la raíz y `robots.txt` público para evitar indexar la versión preliminar.
+- Pruebas iniciales de layout, navegación, dashboard, 404, conectividad y módulos pendientes.
 
 ### Changed
 
@@ -17,7 +23,8 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 
 ### Fixed
 
-- N/A.
+- Menú móvil con diálogo modal nativo, foco de teclado y cierre con Escape.
+- Rutas de módulos canónicas en minúsculas, encabezados principales por pantalla y exclusión de la API del fallback offline.
 
 ### Decisiones documentadas
 
@@ -27,10 +34,13 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 - Precisión interna, presentación monetaria y reglas de redondeo tratadas por separado.
 - Reglas fiscales y contables definitivas sujetas a validación profesional.
 - Sin información financiera sensible en la caché de la PWA y sin operaciones financieras definitivas sin conexión en el MVP.
+- TypeScript se fija en 5.9.3 porque `typescript-eslint` aún no declara soporte para TS 7; se descartaron `--force` y `--legacy-peer-deps`.
+- La caché del service worker cubre solo recursos estáticos públicos; la actualización requiere confirmación de la usuaria.
+- `npm audit` reporta 4 avisos moderados en la cadena de build `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`; no se aplicó `npm audit fix --force`.
 
 ## [0.1.0] — Planificada
 
-Fundamentos, PWA e infraestructura. Pendiente de implementación y aprobación; ver `docs/roadmap.md`.
+Fundamentos, PWA e infraestructura. Frontend en revisión e infraestructura pendiente; ver `docs/roadmap.md`.
 
 ## [0.2.0] — Planificada
 

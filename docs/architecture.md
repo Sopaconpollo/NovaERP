@@ -22,10 +22,10 @@
 ## Estructura de carpetas prevista
 
 ```
-frontend/   aplicación React/Vite/TypeScript (vacía en esta fase)
+frontend/   aplicación React/Vite/TypeScript y PWA
 backend/    aplicación NestJS/TypeScript (vacía en esta fase)
 database/   esquema Prisma, migraciones y datos semilla (vacía en esta fase)
-scripts/    utilidades y tareas de soporte (vacía en esta fase)
+scripts/    generador de iconos PWA
 docs/       documentación del producto y del proyecto
 ```
 
@@ -44,10 +44,24 @@ docs/       documentación del producto y del proyecto
 - **Validación profesional:** las reglas fiscales y contables definitivas requieren validación antes de aplicarse.
 - **Datos:** exportación y portabilidad garantizadas; credenciales y datos reales fuera de Git.
 
+## Frontend y PWA (Fases 0.3 y 0.3.1)
+
+- Estructura de `src/`: `app/`, `components/`, `layouts/`, `features/`, `pages/`, `hooks/`, `lib/`, `styles/`, `types/` y `test/` para la configuración de pruebas.
+- Navegación: React Router con diez rutas funcionales agrupadas en Operaciones, Gestión y Sistema; los submódulos del alcance del producto se presentan como «Próximamente».
+- Identidad visual provisional: paleta `#0F172A`, `#0D9488`, `#F8FAFC`, `#64748B` y `#DC2626`; componentes reutilizables estilo shadcn/ui en `src/components/ui/`.
+- Dashboard: únicamente estados vacíos; se prohíben cifras ficticias que puedan interpretarse como resultados reales.
+- Los módulos redirigen a sus rutas canónicas en minúsculas y sin barra final. Las rutas desconocidas muestran la página 404. Cada pantalla usa un encabezado principal visible y el menú móvil usa un diálogo modal nativo.
+- Indicador de conectividad basado en `navigator.onLine` y los eventos `online`/`offline`.
+- PWA: manifiesto `es-CO`, `display: standalone`, iconos PNG originales de 192 y 512 píxeles más variante maskable, y service worker generado solo en compilaciones de producción.
+- Política de caché: precache exclusivamente de recursos estáticos públicos (JS, CSS, HTML, SVG, PNG y fuentes). El fallback excluye `/api` y sus subrutas. Sin `runtimeCaching` de APIs, sin documentos privados, credenciales ni datos financieros en caché; sin IndexedDB para información empresarial sensible y sin sincronización en segundo plano.
+- Actualización controlada mediante `registerType: 'prompt'`: la nueva versión se aplica solo después de la confirmación de la usuaria.
+- Versiones fijadas: React 19.3.1, Vite 8.4.0, TypeScript 5.9.3, Tailwind 4.3.5, vite-plugin-pwa 2.0.0 y Vitest 5.1.2, verificadas con Node 24.18. No se usaron `--force` ni `--legacy-peer-deps`.
+- `npm audit`: cuatro avisos moderados en dependencias transitivas de build de `vite-plugin-pwa` (`workbox-build`, `glob`, `minimatch`). Las versiones corregidas quedan fuera de los rangos de Workbox 7.4.1 y glob 11.1.0. El riesgo residual corresponde a la compilación. Usar patrones estáticos controlados por el repositorio, compilar código de confianza y volver a evaluar cuando Workbox publique rangos compatibles.
+
 ## Integración y despliegue
 
 - API documentada con OpenAPI/Swagger.
-- CI con GitHub Actions una vez existan proyectos ejecutables.
+- GitHub Actions se pospone a una fase posterior de infraestructura.
 - Docker pospuesto hasta la fase de infraestructura de base de datos.
 
 ## Explícitamente fuera de alcance

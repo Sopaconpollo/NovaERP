@@ -40,7 +40,7 @@ Antes de proponer cualquier commit, revisar `git status` y `git diff --stat` par
 
 - Toda funcionalidad se entrega con pruebas (Jest/Vitest/Playwright según la capa).
 - API REST documentada con OpenAPI/Swagger.
-- CI con GitHub Actions una vez existan proyectos ejecutables.
+- GitHub Actions se pospone a una fase posterior de infraestructura.
 - Reglas monetarias, de aislamiento entre empresas y de reversión requieren cobertura explícita.
 
 ## Seguridad
@@ -50,9 +50,9 @@ Antes de proponer cualquier commit, revisar `git status` y `git diff --stat` par
 - Nunca incluir credenciales, tokens, datos personales ni datos empresariales reales en commits, logs o informes.
 - Revisar `git diff` buscando secretos antes de cualquier commit.
 
-## Comandos locales (a definir cuando se inicialicen los proyectos)
+## Comandos locales del frontend
 
-Los scripts `npm run dev`, `npm test` y similares **aún no existen**: se crearán en la fase de infraestructura. Hasta entonces, no ejecutar instalaciones ni comandos de desarrollo.
+Desde `frontend/`, usar Node.js 24 y ejecutar `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm audit`. Usar `npm run dev` para desarrollo y `npm run preview` después de compilar para comprobar el service worker.
 
 ## Aprobación
 
