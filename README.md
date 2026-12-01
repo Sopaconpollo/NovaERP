@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-Proyecto tras la **Fase 0.2.1 — Validación y commit fundacional**. En este momento solo existe documentación fundacional publicada en `main`: **no hay frontend, backend, base de datos, dependencias ni funcionalidades implementadas**. Las carpetas `frontend/`, `backend/`, `database/` y `scripts/` están vacías y se mantienen con `.gitkeep`.
+**Fases 0.3 y 0.3.1 — Frontend y PWA.** Ya existe una aplicación React/Vite/TypeScript con diseño responsive, navegación, dashboard vacío y service worker. **El backend, la base de datos, la autenticación y las funcionalidades de negocio siguen sin implementarse.**
 
 ## Propósito
 
@@ -14,18 +14,17 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | React, Vite, TypeScript |
+| Frontend | React, Vite, TypeScript estricto |
 | Estilos | Tailwind CSS, shadcn/ui |
 | PWA | vite-plugin-pwa |
-| Backend | NestJS, TypeScript |
+| Backend | NestJS, TypeScript (aún no inicializado) |
 | Base de datos | PostgreSQL, independiente del proveedor de alojamiento |
-| ORM | Prisma |
-| Precisión monetaria | Aritmética decimal en el backend; `NUMERIC(20,6)` propuesto para importes, costos unitarios y cantidades, y `NUMERIC(12,8)` para tasas |
+| ORM | Prisma (aún no inicializado) |
 | API | REST, documentada con OpenAPI/Swagger |
 | Arquitectura | Monolito modular |
 | Pruebas | Jest, Vitest, Playwright según corresponda |
-| Integración continua | GitHub Actions |
-| Gestor de paquetes | npm |
+| Integración continua | GitHub Actions, prevista para una fase posterior |
+| Gestor de paquetes | npm, con `package-lock.json` versionado |
 | Node.js | Rama 24 (ver `.nvmrc`), sujeta a compatibilidad de dependencias |
 | Docker | Pospuesto hasta la fase de infraestructura de base de datos |
 
@@ -33,11 +32,12 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 
 ```
 .
+├── .gitattributes
+├── .gitignore
+├── .nvmrc
 ├── README.md
 ├── AGENTS.md
 ├── CHANGELOG.md
-├── .gitignore
-├── .nvmrc
 ├── docs/
 │   ├── product-scope.md
 │   ├── architecture.md
@@ -45,15 +45,53 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 │   ├── business-rules.md
 │   ├── roadmap.md
 │   └── development-workflow.md
-├── frontend/     (vacía, .gitkeep)
-├── backend/      (vacía, .gitkeep)
-├── database/     (vacía, .gitkeep)
-└── scripts/      (vacía, .gitkeep)
+├── frontend/
+│   ├── package.json / package-lock.json
+│   ├── vite.config.ts / tsconfig.json / eslint.config.js / components.json
+│   ├── index.html
+│   ├── public/            (favicon.svg, icons/, robots.txt)
+│   └── src/               (app, components, layouts, features, pages, hooks, lib, styles, types, test)
+├── backend/               (vacía, .gitkeep)
+├── database/              (vacía, .gitkeep)
+└── scripts/               (generador original de iconos PWA)
 ```
 
-## Puesta en marcha (planificada)
+## Puesta en marcha del frontend
 
-Requisitos previos previstos: Node.js 24 y npm. Docker no es necesario en esta fase y su incorporación está pospuesta a la fase de infraestructura de base de datos. Los comandos de instalación, desarrollo y pruebas se definirán cuando se inicialicen los proyectos frontend y backend; **en esta fase no se instalan dependencias**.
+Requisitos: **Node.js 24** y **npm**. No se requiere Docker ni servicios externos.
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+La aplicación de desarrollo queda disponible en `http://localhost:5173`.
+
+| Comando | Descripción |
+|---|---|
+| `npm ci` | Instalación reproducible desde `package-lock.json`. |
+| `npm run dev` | Servidor de desarrollo (sin service worker). |
+| `npm run lint` | ESLint sobre todo el frontend. |
+| `npm run typecheck` | Verificación de TypeScript en modo estricto. |
+| `npm run test` | Pruebas unitarias y de componentes con Vitest (modo no interactivo). |
+| `npm run test:watch` | Pruebas en modo observación. |
+| `npm run build` | Typecheck + compilación de producción con service worker en `dist/`. |
+| `npm run preview` | Sirve `dist/` localmente para probar la PWA instalable. |
+
+Para probar la compilación de producción y el service worker:
+
+```bash
+cd frontend
+npm run build
+npm run preview -- --port 4173
+```
+
+Luego abrir `http://localhost:4173`.
+
+## PWA y política de caché
+
+La caché del service worker se limita a recursos estáticos públicos de la aplicación (JS, CSS, HTML, SVG, PNG y fuentes). **No se cachean respuestas de APIs, documentos privados, credenciales, datos financieros ni información personal.** El fallback de navegación excluye `/api` y sus subrutas. No hay sincronización en segundo plano ni operaciones financieras sin conexión. La actualización es controlada: la app muestra un aviso y aplica la nueva versión solo cuando la usuaria lo confirma. Ver [docs/architecture.md](docs/architecture.md).
 
 ## Documentación
 
@@ -74,4 +112,4 @@ Sin licencia definitiva: pendiente de aprobación de la propietaria. Se consider
 
 ## Control de cambios
 
-El historial remoto estaba vacío al iniciar el proyecto. El commit fundacional se publica en `main`. El trabajo posterior se realiza en ramas `feature/*` mediante pull requests; no se realizan push ni merge sin aprobación del supervisor de arquitectura; ver [docs/development-workflow.md](docs/development-workflow.md).
+La rama de trabajo de esta fase es `feature/frontend-pwa`, creada desde `main`. No se realizan push ni merge sin aprobación del supervisor de arquitectura; ver [docs/development-workflow.md](docs/development-workflow.md).
