@@ -1,5 +1,16 @@
 # Changelog
 
+## Fase 0.5.5
+
+- Aprobación de la persistencia para desarrollo, pruebas y revisión en GitHub.
+- Guía de aprovisionamiento privado y evidencia de 56 pruebas aprobadas entre backend, frontend y aislamiento en Neon.
+
+## Fase 0.5.4
+
+- Consolidación de Neon Free con bases separadas de desarrollo, pruebas y shadow.
+- Suite de aislamiento sobre conexiones directas y agrupadas, con verificación de destino antes de escribir fixtures.
+
+
 Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las ideas de [Keep a Changelog](https://keepachangelog.com/) y el versionado semántico cuando corresponda. **No se han publicado versiones todavía.**
 
 ## [Unreleased]
@@ -19,6 +30,8 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 
 - Fundamentos del backend NestJS y Express con configuración validada, salud del proceso, contrato de errores, Helmet, CORS y OpenAPI configurable.
 - Pruebas Jest y Supertest sobre el mismo bootstrap HTTP utilizado en ejecución local.
+
+- Fundamentos locales de PostgreSQL y Prisma, cuatro entidades, roles restringidos, RLS, contexto transaccional y suite de aislamiento.
 
 ### Changed
 
@@ -45,7 +58,7 @@ Todos los cambios relevantes de NovaERP se registran aquí. El formato sigue las
 
 ## [0.1.0] — Planificada
 
-Fundamentos, PWA e infraestructura. Frontend integrado, API inicial en revisión e infraestructura de datos pendiente; ver `docs/roadmap.md`.
+Fundamentos, PWA e infraestructura. Frontend y API inicial integrados. Persistencia de desarrollo y pruebas en revisión de integración. Consulta `docs/roadmap.md`.
 
 ## [0.2.0] — Planificada
 

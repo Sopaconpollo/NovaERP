@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output = "../../backend/src/generated/prisma"
+  moduleFormat = "cjs"
+  importFileExtension = ""
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Status {
+  ACTIVE
+  INACTIVE
+  @@map("identity_status")
+}
+enum MembershipRole {
+  OWNER
+  ADMIN
+  OPERATOR
+  ACCOUNTANT
+  VIEWER
+  @@map("membership_role")
+}
+enum ActorType {
+  USER
+  SYSTEM
+  @@map("actor_type")
+}
+model Company {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String
+  status Status @default(ACTIVE)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships Membership[]
+  auditEvents AuditEvent[]
+  @@map("companies")
+}
+model User {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email String @unique
+  status Status @default(ACTIVE)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships Membership[]
+  @@map("users")
+}
+model Membership {
+  companyId String @map("company_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  role MembershipRole
+  status Status @default(ACTIVE)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  auditEvents AuditEvent[]
+  @@id([companyId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+model AuditEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String @map("company_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
+  actorType ActorType @map("actor_type")
+  action String @db.VarChar(80)
+  entityType String @map("entity_type") @db.VarChar(80)
+  entityId String? @map("entity_id") @db.Uuid
+  requestId String? @map("request_id") @db.Uuid
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor Membership? @relation(fields: [companyId, actorUserId], references: [companyId, userId], onDelete: Restrict, onUpdate: Restrict)
+  @@index([companyId, occurredAt, id])
+  @@index([companyId, actorUserId])
+  @@map("audit_events")
+}

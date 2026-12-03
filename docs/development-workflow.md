@@ -60,6 +60,10 @@ Desde `backend/`, ejecutar `npm ci` con Node.js 24. Para iterar, usar `npm run d
 
 Para verificar el artefacto local, arrancar con `npm run start:prod` después de compilar. Comprobar salud, documentación si está habilitada y el contrato 404. Detener el proceso al terminar. Para configurar el entorno, usar la plantilla `backend/.env.example`.
 
+## Persistencia en Neon
+
+Desde `backend/` ejecutar `npm ci`, `npm run db:validate` y `npm run db:generate` antes de compilar. Las migraciones y las pruebas de PostgreSQL requieren ejecución explícita. Seguir la [guía de persistencia](../database/README.md) y usar las bases Neon dedicadas y las credenciales del rol correspondiente.
+
 ## Aprobación
 
 El supervisor de arquitectura revisa cada entrega. El avance a la siguiente fase requiere su aprobación explícita.

@@ -15,7 +15,13 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "test:e2e": "jest --config test/jest-e2e.cjs --runInBand",
-    "test:cov": "jest --config test/jest-coverage.cjs --coverage --runInBand"
+    "test:cov": "jest --config test/jest-coverage.cjs --coverage --runInBand",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-db.cjs --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
@@ -23,10 +29,13 @@
     "@nestjs/core": "11.2.12",
     "@nestjs/platform-express": "11.2.12",
     "@nestjs/swagger": "11.4.8",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "express": "5.2.1",
     "helmet": "8.3.0",
+    "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
@@ -36,13 +45,20 @@
     "@types/express": "5.0.6",
     "@types/jest": "30.0.0",
     "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
     "@types/supertest": "7.2.1",
     "eslint": "10.16.0",
     "jest": "30.4.2",
+    "prisma": "7.10.1",
     "supertest": "7.3.2",
     "ts-jest": "29.4.15",
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

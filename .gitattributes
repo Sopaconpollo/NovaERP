@@ -11,3 +11,6 @@
 *.woff binary
 *.woff2 binary
 *.pdf binary
+
+# Conservar el checksum de la migración aplicada con finales de línea mixtos
+database/prisma/migrations/20261201090000_foundation/migration.sql -text !eol whitespace=cr-at-eol

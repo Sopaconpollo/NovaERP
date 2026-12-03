@@ -37,3 +37,7 @@ prisma/*.db
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Cliente Prisma generado
+/backend/src/generated/prisma/
+.neon

@@ -65,7 +65,7 @@ docs/       documentación del producto y del proyecto
 - Prefijo REST `/api`. Salud reporta únicamente disponibilidad HTTP, versión del paquete y hora UTC. El filtro usa `statusCode`, `error`, `message`, `path`, `timestamp` y `requestId`. Usa la plantilla de Express si hay una ruta registrada, incluido el prefijo global `/api`. En errores sin ruta registrada lee `originalUrl`, descarta la consulta y conserva solo `/api` y su primer segmento si aparece en la lista pública (`health`, `docs`, `docs-json`, `ruta-inexistente`). Los demás segmentos no vacíos se sustituyen por `:redacted`, incluso si parecen nombres legibles o están codificados. Así, `/api/ruta-inexistente` se conserva sin divulgar segmentos de origen desconocido. La respuesta tampoco refleja cuerpos ni mensajes internos. El servidor genera un UUID v4 por solicitud, ignora todo `X-Request-Id` entrante y devuelve el UUID en `X-Request-Id` y en `requestId` de los errores.
 - Helmet mantiene sus protecciones, Swagger se deshabilita por defecto en producción y CORS admite únicamente orígenes configurados y sin credenciales. Se limita JSON a 100 KiB, se rechazan campos desconocidos y se desactiva la conversión implícita de tipos. El proceso atiende señales de cierre del entorno.
 - Swagger UI en `/api/docs` y OpenAPI en `/api/docs-json`, disponibles solo cuando Swagger está habilitado. El contrato documenta salud y el esquema común de errores.
-- La API carece de persistencia y autenticación. Se usa en loopback para desarrollo y no está preparada para exposición pública o datos reales. La siguiente etapa de infraestructura incorporará PostgreSQL y Prisma preservando precisión decimal, aislamiento multiempresa, auditoría y trazabilidad.
+- La API usa persistencia interna PostgreSQL con Prisma. Se ejecuta en loopback para desarrollo. La autenticación y la preparación para exposición pública o datos reales siguen pendientes.
 
 ### Verificación local y dependencias
 
@@ -75,6 +75,12 @@ docs/       documentación del producto y del proyecto
   - `glob@10.5.0` requiere `minimatch@^9.0.4` y el lockfile resuelve `9.0.9`. El aviso [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) indica corrección en 11.0.1.
   - Las demás entradas son `jest`, `jest-cli`, `@jest/core`, `@jest/reporters`, `jest-config`, `jest-runtime`, `jest-circus` y `jest-runner`. Las versiones corregidas quedan fuera de los rangos actuales. Resolver Jest 30.5.2 en una copia del lockfile elevó el total a 18 moderadas e introdujo [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c). Se conservaron las dependencias y el lockfile del backend.
   - El riesgo residual afecta la disponibilidad de herramientas de pruebas cuando procesan patrones o árboles no confiables. Su aceptación es provisional y requiere revisión del supervisor. Ejecutar la suite con código, patrones y árboles de archivos de confianza, y volver a auditar antes de publicar o al actualizar Jest.
+
+## Persistencia de la Fase 0.5
+
+La persistencia de desarrollo y pruebas usa Neon PostgreSQL 18 y Prisma 7.10.1 con adaptador pg y cliente CommonJS. El rol migrador se separa de los roles de ejecución. RLS usa un contexto transaccional interno y no autentica al actor. La API mantiene su endpoint de salud de proceso. El [modelo, los permisos y las limitaciones](../database/README.md) describen la infraestructura y las verificaciones.
+
+Neon hospeda PostgreSQL 18 en tres ramas dedicadas. Prisma Migrate usa endpoints directos. NestJS usa PrismaPg en el endpoint agrupado y limita el contexto de empresa a la transacción. Las credenciales de ejecución y migración se configuran fuera de Git. El frontend no consume credenciales PostgreSQL. Consulta [la guía de persistencia](../database/README.md).
 
 ## Integración y despliegue
 
