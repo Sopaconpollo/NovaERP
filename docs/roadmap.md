@@ -4,7 +4,7 @@ Versiones planificadas. La documentación fundacional y el frontend PWA están i
 
 | Versión | Etapa | Estado |
 |---|---|---|
-| v0.1.0 | Fundamentos, PWA e infraestructura | Frontend PWA integrado, backend HTTP en revisión e infraestructura de datos pendiente |
+| v0.1.0 | Fundamentos, PWA e infraestructura | Frontend y backend HTTP integrados. Persistencia aprobada para desarrollo y pruebas, en revisión para integración |
 | v0.2.0 | Empresas, usuarios y permisos | Planificada |
 | v0.3.0 | Contactos y catálogo | Planificada |
 | v0.4.0 | Cotizaciones y ventas | Planificada |
@@ -17,7 +17,7 @@ Versiones planificadas. La documentación fundacional y el frontend PWA están i
 
 ## Notas de alcance por etapa
 
-- **v0.1.0:** bases del proyecto, estructura PWA e infraestructura necesaria, sin funcionalidades de negocio. La próxima fase de infraestructura evaluará PostgreSQL y Prisma. GitHub Actions queda para una fase posterior de infraestructura. Docker se pospone a la fase de infraestructura de base de datos dentro de esta etapa.
+- **v0.1.0:** bases del proyecto, estructura PWA e infraestructura necesaria, sin funcionalidades de negocio. La Fase 0.5 incorpora PostgreSQL 18 en Neon, Prisma, migraciones SQL y aislamiento multiempresa. La exposición pública queda para una fase posterior. GitHub Actions queda para una fase posterior de infraestructura. Docker se pospone a la fase de infraestructura de base de datos dentro de esta etapa.
 - **v0.2.0:** multi-tenancy, autenticación, roles y permisos con autorización en servidor.
 - **v0.3.0:** clientes, proveedores, productos y servicios.
 - **v0.4.0:** cotizaciones, proformas no fiscales, órdenes de venta y remisiones.

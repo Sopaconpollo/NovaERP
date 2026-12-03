@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-**Fase 0.4 — Fundamentos del backend.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La base de datos, la autenticación y las funcionalidades de negocio siguen pendientes.
+**Fase 0.5 — Persistencia.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La fase está aprobada para desarrollo, pruebas y revisión. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
 
 ## Propósito
 
@@ -19,7 +19,7 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 | PWA | vite-plugin-pwa |
 | Backend | NestJS, TypeScript estricto, Express |
 | Base de datos | PostgreSQL, independiente del proveedor de alojamiento |
-| ORM | Prisma (aún no inicializado) |
+| ORM | Prisma 7 |
 | API | REST, documentada con OpenAPI/Swagger |
 | Arquitectura | Monolito modular |
 | Pruebas | Jest, Vitest, Playwright según corresponda |
@@ -112,7 +112,11 @@ Usa `backend/.env.example` como plantilla para `backend/.env` cuando quieras cam
 - `GET /api/docs` y `GET /api/docs-json` sirven Swagger UI y el documento OpenAPI cuando se habilitan.
 - `npm run start` inicia el código TypeScript sin observación. Para probar el artefacto compilado usa `npm run build` y `npm run start:prod`.
 
-La API es para desarrollo local. Aún carece de autenticación y persistencia y no está preparada para exposición pública ni datos empresariales reales. El frontend y el backend se ejecutan por separado.
+La API es para desarrollo local. La persistencia solo está disponible para operaciones internas. La API carece de autenticación y no está preparada para exposición pública ni datos empresariales reales. El frontend y el backend se ejecutan por separado.
+
+## Persistencia de desarrollo
+
+Consulta la [guía de persistencia](database/README.md) para generar el cliente Prisma y preparar bases y roles exclusivos. El backend permite iniciar el proceso HTTP sin una URL de ejecución y conserva el significado de `/api/health`.
 
 ## PWA y política de caché
 

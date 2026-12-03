@@ -6,6 +6,8 @@ export interface Environment {
   HOST: string
   CORS_ORIGINS: string[]
   SWAGGER_ENABLED: boolean
+  NOVAERP_RUNTIME_URL?: string
+  NOVAERP_NEON_RUNTIME_HOST?: string
 }
 
 function invalid(name: keyof Environment, requirement: string): never {
@@ -47,7 +49,18 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
   if (swagger !== 'true' && swagger !== 'false') invalid('SWAGGER_ENABLED', 'Usa true o false.')
   const defaultOrigins = mode === 'development' ? 'http://localhost:5173,http://127.0.0.1:5173' : ''
 
+  const databaseUrl = raw.NOVAERP_RUNTIME_URL
+  if (databaseUrl !== undefined && typeof databaseUrl !== 'string') {
+    invalid('NOVAERP_RUNTIME_URL', 'Usa una URL PostgreSQL.')
+  }
+
+  const neonHost = raw.NOVAERP_NEON_RUNTIME_HOST
+  if (neonHost !== undefined && typeof neonHost !== 'string') {
+    invalid('NOVAERP_NEON_RUNTIME_HOST', 'Usa el nombre del host de Neon.')
+  }
   return {
+    ...(neonHost ? { NOVAERP_NEON_RUNTIME_HOST: neonHost } : {}),
+    ...(databaseUrl ? { NOVAERP_RUNTIME_URL: databaseUrl } : {}),
     NODE_ENV: mode,
     PORT: Number(port),
     HOST: host,

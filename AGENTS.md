@@ -14,7 +14,7 @@ Este archivo contiene reglas permanentes para cualquier agente de programación 
 
 - Frontend: React + Vite + TypeScript, Tailwind CSS, shadcn/ui, PWA con `vite-plugin-pwa`.
 - Backend: NestJS + TypeScript, monolito modular, API REST documentada con OpenAPI/Swagger.
-- Datos: PostgreSQL con Prisma, independiente del proveedor de alojamiento.
+- Datos: PostgreSQL con Prisma, con Neon como proveedor de desarrollo y pruebas. Mantener la lógica empresarial independiente del proveedor.
 - Precisión: aritmética decimal en el backend; separar precisión interna, presentación monetaria y reglas de redondeo (escalas propuestas en `docs/business-rules.md`).
 - Pruebas: Jest, Vitest y Playwright según la capa. CI con GitHub Actions.
 - Node.js 24 (`.nvmrc`); npm como gestor inicial. Docker pospuesto a la fase de infraestructura de base de datos.
