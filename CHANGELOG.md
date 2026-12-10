@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 0.6.2
+
+- Vite valida la URL pública en todos los modos de compilación. La limpieza de Playwright admite fallos al iniciar NestJS. El cliente distingue un corte durante la descarga de un JSON inválido.
+
+## Fase 0.6.1
+
+- Inicio comprueba la disponibilidad HTTP mediante un cliente fetch tipado, con cancelación, reintento y un estado independiente de la conectividad del navegador.
+- Prueba de navegador sobre NestJS real y la PWA compilada, incluidos el modo offline y la exclusión de respuestas API de la caché.
+
 ## Fase 0.5.5
 
 - Aprobación de la persistencia para desarrollo, pruebas y revisión en GitHub.

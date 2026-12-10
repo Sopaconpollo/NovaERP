@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-**Fase 0.5 — Persistencia.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La fase está aprobada para desarrollo, pruebas y revisión. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
+**Fase 0.6.1 — Integración frontend-backend.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La fase está aprobada para desarrollo, pruebas y revisión. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
 
 ## Propósito
 
@@ -113,6 +113,12 @@ Usa `backend/.env.example` como plantilla para `backend/.env` cuando quieras cam
 - `npm run start` inicia el código TypeScript sin observación. Para probar el artefacto compilado usa `npm run build` y `npm run start:prod`.
 
 La API es para desarrollo local. La persistencia solo está disponible para operaciones internas. La API carece de autenticación y no está preparada para exposición pública ni datos empresariales reales. El frontend y el backend se ejecutan por separado.
+
+## Comprobar la API desde la PWA
+
+En `backend/`, ejecuta `npm ci`, `npm run db:generate` y `npm run dev`. En otra terminal, desde `frontend/`, ejecuta `npm ci` y `npm run dev -- --host 127.0.0.1 --strictPort`. Abre `http://127.0.0.1:5173` y busca **Estado de la API** en Inicio. La comprobación solo solicita `GET /api/health` y mide la respuesta del proceso HTTP.
+
+`VITE_API_BASE_URL` es pública y opcional. En desarrollo el valor predeterminado es `http://127.0.0.1:3000/api`. Al compilar, el valor predeterminado es `/api` en el mismo origen. Para usar otro servidor, configura la variable en `frontend/.env.local` antes de iniciar Vite o compilar. Usa HTTPS para orígenes remotos, con el prefijo `/api`, y configura el origen exacto del frontend en `CORS_ORIGINS` del backend si los orígenes son distintos. Consulta la [plantilla de configuración](frontend/.env.example).
 
 ## Persistencia de desarrollo
 
