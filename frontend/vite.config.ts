@@ -2,8 +2,10 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { loadEnv } from 'vite'
+import { resolveApiBaseUrl } from './src/lib/http-client.ts'
 
-export default defineConfig({
+const config = defineConfig({
   plugins: [
     react(),
     tailwindcss(),
@@ -53,4 +55,12 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: true,
   },
+})
+
+export default defineConfig(({ mode, command, isPreview }) => {
+  if (!isPreview && (command === 'build' || mode !== 'test')) {
+    const { VITE_API_BASE_URL } = loadEnv(mode, process.cwd(), 'VITE_API_BASE_URL')
+    resolveApiBaseUrl(VITE_API_BASE_URL, command === 'serve')
+  }
+  return config
 })

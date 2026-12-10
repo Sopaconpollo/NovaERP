@@ -1,3 +1,4 @@
+import { ApiHealthStatus } from '../features/api-health/api-health-status'
 import { Dashboard } from '../features/dashboard/dashboard'
 import { Badge } from '../components/ui/badge'
 
@@ -16,6 +17,7 @@ export function HomePage() {
         </p>
       </section>
 
+      <ApiHealthStatus />
       <Dashboard />
 
       <section className="rounded-xl border border-nova-muted/20 bg-white p-5">

@@ -60,6 +60,26 @@ Desde `backend/`, ejecutar `npm ci` con Node.js 24. Para iterar, usar `npm run d
 
 Para verificar el artefacto local, arrancar con `npm run start:prod` después de compilar. Comprobar salud, documentación si está habilitada y el contrato 404. Detener el proceso al terminar. Para configurar el entorno, usar la plantilla `backend/.env.example`.
 
+## Integración HTTP y prueba de navegador
+
+Ejecuta Vite en `http://127.0.0.1:5173` y NestJS en `http://127.0.0.1:3000`. Lee los comandos en el [README](../README.md). Si cambias el origen del frontend, declara ese origen en `CORS_ORIGINS` del backend. Para un artefacto servido en otro origen, establece `VITE_API_BASE_URL` antes de compilar. Esa variable llega al navegador y solo debe contener la base HTTP pública de NovaERP.
+
+Para probar ambas aplicaciones en un navegador real, desde la raíz ejecuta:
+
+```text
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
+npm run build
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+En un runner Linux limpio, sustituye el paso de instalación del navegador por `npx playwright install --with-deps chromium`.
+
+También puedes usar Microsoft Edge instalado asignando `PLAYWRIGHT_CHANNEL=msedge` en el entorno de la terminal antes de ejecutar `npm run test:e2e`. La suite inicia y detiene la PWA de prueba en `127.0.0.1:4178` y NestJS en `127.0.0.1:3378`. Fuerza la ejecución de la API sin URL de base de datos. Comprueba la recuperación al arrancar la API, el reintento por teclado, la navegación offline, la ausencia de entradas API en Cache Storage y el rechazo de navegaciones offline a `/api`.
+
 ## Persistencia en Neon
 
 Desde `backend/` ejecutar `npm ci`, `npm run db:validate` y `npm run db:generate` antes de compilar. Las migraciones y las pruebas de PostgreSQL requieren ejecución explícita. Seguir la [guía de persistencia](../database/README.md) y usar las bases Neon dedicadas y las credenciales del rol correspondiente.

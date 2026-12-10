@@ -82,6 +82,13 @@ La persistencia de desarrollo y pruebas usa Neon PostgreSQL 18 y Prisma 7.10.1 c
 
 Neon hospeda PostgreSQL 18 en tres ramas dedicadas. Prisma Migrate usa endpoints directos. NestJS usa PrismaPg en el endpoint agrupado y limita el contexto de empresa a la transacción. Las credenciales de ejecución y migración se configuran fuera de Git. El frontend no consume credenciales PostgreSQL. Consulta [la guía de persistencia](../database/README.md).
 
+## Integración frontend-backend (Fase 0.6.1)
+
+- El módulo `frontend/src/lib/http-client.ts` centraliza la URL pública, `fetch`, el límite de cinco segundos y la cancelación. La base termina en `/api`; permite HTTP solo en loopback y HTTPS en orígenes remotos. Vite valida la configuración antes de compilar. La solicitud omite credenciales, evita redirecciones y pide no almacenar la respuesta.
+- Inicio consulta solo `GET /api/health` y valida el código HTTP, el tipo de contenido y los campos del contrato. El estado visible describe el resultado de la comprobación del proceso HTTP. El indicador del navegador utiliza sus propios eventos de conectividad. Al reintentar o cambiar la conexión, el cliente invalida el resultado anterior.
+- En desarrollo se usa CORS explícito con los orígenes locales de Vite que ya admite NestJS. No se requiere un proxy. El artefacto compilado espera `/api` en el mismo origen o una URL HTTPS configurada durante la compilación.
+- El service worker sigue precargando recursos públicos y excluye las navegaciones a `/api`. La PWA no guarda las respuestas de salud. El endpoint conserva `Cache-Control: no-store`.
+
 ## Integración y despliegue
 
 - API documentada con OpenAPI/Swagger.
