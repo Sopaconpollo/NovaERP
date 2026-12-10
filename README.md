@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-**Fase 0.6.1 — Integración frontend-backend.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La fase está aprobada para desarrollo, pruebas y revisión. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
+**Fase 0.7.1 — Integración continua.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La CI de esta fase queda pendiente de revisión y de su primera ejecución en GitHub. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
 
 ## Propósito
 
@@ -23,7 +23,7 @@ Reducir la carga administrativa, comercial, documental y burocrática de los neg
 | API | REST, documentada con OpenAPI/Swagger |
 | Arquitectura | Monolito modular |
 | Pruebas | Jest, Vitest, Playwright según corresponda |
-| Integración continua | GitHub Actions, prevista para una fase posterior |
+| Integración continua | GitHub Actions con Ubuntu 24.04 y Node.js 24 |
 | Gestor de paquetes | npm, con `package-lock.json` versionado |
 | Node.js | Rama 24 (ver `.nvmrc`), sujeta a compatibilidad de dependencias |
 | Docker | Pospuesto hasta la fase de infraestructura de base de datos |
@@ -128,6 +128,10 @@ Consulta la [guía de persistencia](database/README.md) para generar el cliente 
 
 La caché del service worker se limita a recursos estáticos públicos de la aplicación (JS, CSS, HTML, SVG, PNG y fuentes). **No se cachean respuestas de APIs, documentos privados, credenciales, datos financieros ni información personal.** El fallback de navegación excluye `/api` y sus subrutas. No hay sincronización en segundo plano ni operaciones financieras sin conexión. La actualización es controlada: la app muestra un aviso y aplica la nueva versión solo cuando la usuaria lo confirma. Ver [docs/architecture.md](docs/architecture.md).
 
+## Integración continua
+
+NovaERP CI verifica backend, frontend y Playwright Chromium en PR hacia `main` y en push a `main`. Las comprobaciones ordinarias funcionan sin conexiones a Neon. Consulta la [guía de CI y reproducción local](docs/development-workflow.md#ci-en-github-actions).
+
 ## Documentación
 
 - [Alcance del producto](docs/product-scope.md)
@@ -147,4 +151,4 @@ Sin licencia definitiva: pendiente de aprobación de la propietaria. Se consider
 
 ## Control de cambios
 
-La rama de trabajo de esta fase es `feature/frontend-pwa`, creada desde `main`. No se realizan push ni merge sin aprobación del supervisor de arquitectura; ver [docs/development-workflow.md](docs/development-workflow.md).
+La rama de trabajo de esta fase es `feature/github-actions-ci`, creada desde `main`. No se realizan push ni merge sin aprobación del supervisor de arquitectura; ver [docs/development-workflow.md](docs/development-workflow.md).

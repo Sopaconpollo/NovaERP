@@ -1,0 +1,106 @@
+name: NovaERP CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NOVAERP_RUNTIME_URL: ''
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --no-audit
+      - run: npm run db:validate
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+      - name: Auditar dependencias de producción del backend
+        run: npm audit --omit=dev
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VITE_API_BASE_URL: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Instalar dependencias de la raíz
+        run: npm ci --no-audit
+      - name: Auditar dependencias de producción de la raíz
+        run: npm audit --omit=dev
+      - name: Instalar dependencias del frontend
+        working-directory: frontend
+        run: npm ci --no-audit
+      - name: Lint del frontend
+        working-directory: frontend
+        run: npm run lint
+      - name: Verificar tipos del frontend
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Pruebas del frontend
+        working-directory: frontend
+        run: npm test
+      - name: Compilar frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Auditar dependencias de producción del frontend
+        working-directory: frontend
+        run: npm audit --omit=dev
+
+  browser:
+    name: Playwright Chromium
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NOVAERP_RUNTIME_URL: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Instalar y compilar NestJS
+        working-directory: backend
+        run: |
+          npm ci --no-audit
+          npm run db:generate
+          npm run build
+      - name: Instalar frontend y Chromium
+        working-directory: frontend
+        run: |
+          npm ci --no-audit
+          node node_modules/playwright/cli.js install --with-deps --only-shell chromium
+      - name: Probar NestJS y la PWA en Chromium
+        working-directory: frontend
+        run: npm run test:e2e
