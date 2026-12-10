@@ -100,3 +100,7 @@ Neon hospeda PostgreSQL 18 en tres ramas dedicadas. Prisma Migrate usa endpoints
 ## Explícitamente fuera de alcance
 
 Microservicios, Kubernetes, Redis, servicios pagos, dependencias innecesarias, facturación electrónica directa e integraciones que asuman una API pública del facturador gratuito de la DIAN.
+
+## Infraestructura de demostración
+
+La [guía de despliegue](deployment.md) describe una PWA estática en Cloudflare Pages Free y NestJS en Render Free, con promoción manual desde el mismo SHA aprobado. El modo demo limita la API a salud HTTP y su preflight, deshabilita Swagger y mantiene desactivada la persistencia. Neon sigue reservado para desarrollo y testing. El frontend informa de una posible reactivación tras un fallo sin iniciar un ciclo de reintentos.

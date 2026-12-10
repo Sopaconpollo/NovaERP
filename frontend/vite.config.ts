@@ -41,6 +41,7 @@ const config = defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/node_modules/**/*', 'api/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api(?:[/?]|$)/i],
         cleanupOutdatedCaches: true,

@@ -6,7 +6,12 @@ import { HealthModule } from './modules/health/health.module'
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ envFilePath: ['.env.local', '.env'], validate: validateEnvironment, skipProcessEnv: true }),
+    ConfigModule.forRoot({
+      envFilePath: ['.env.local', '.env'],
+      ignoreEnvFile: process.env.NOVAERP_DEMO_MODE === 'true',
+      validate: validateEnvironment,
+      skipProcessEnv: true,
+    }),
     HealthModule,
     DatabaseModule,
   ],

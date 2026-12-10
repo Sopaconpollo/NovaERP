@@ -37,11 +37,12 @@ class HttpFixtureController {
 const allowedOrigin = 'http://localhost:5173'
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 
-async function createApp(swagger: boolean): Promise<NestExpressApplication> {
+async function createApp(swagger: boolean, demo = false): Promise<NestExpressApplication> {
   const config = new ConfigService<Environment, true>(validateEnvironment({
     NODE_ENV: 'test',
     CORS_ORIGINS: allowedOrigin,
     SWAGGER_ENABLED: String(swagger),
+    NOVAERP_DEMO_MODE: String(demo),
   }))
   const module = await Test.createTestingModule({
     imports: [AppModule],
@@ -52,6 +53,55 @@ async function createApp(swagger: boolean): Promise<NestExpressApplication> {
   await app.init()
   return app
 }
+
+describe('HTTP de demostración', () => {
+  let app: NestExpressApplication
+  let server: Server
+
+  beforeAll(async () => {
+    app = await createApp(true, true)
+    server = app.getHttpServer() as Server
+  })
+  afterAll(async () => { await app?.close() })
+
+  it('solo sirve salud y el preflight GET desde el origen configurado', async () => {
+    await request(server).get('/api/health').set('Origin', allowedOrigin)
+      .expect(200).expect('Cache-Control', 'no-store').expect('Access-Control-Allow-Origin', allowedOrigin)
+    await request(server).options('/api/health').set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'GET')
+      .set('Access-Control-Request-Headers', 'Accept')
+      .expect(204).expect('Access-Control-Allow-Methods', 'GET')
+      .expect('Access-Control-Allow-Headers', 'Accept')
+    await request(server).get('/api/health').set('Origin', 'https://denied.example.test')
+      .expect(200).expect((response) => expect(response.headers['access-control-allow-origin']).toBeUndefined())
+  })
+
+  it('rechaza Swagger, controladores adicionales y métodos fuera de la lista', async () => {
+    await request(server).get('/api/docs').expect(404)
+    await request(server).get('/api/docs-json').expect(404)
+    await request(server).get('/api/fixture/known').expect(404)
+    await request(server).post('/api/health').expect(404)
+    await request(server).head('/api/health').expect(404)
+    await request(server).put('/api/health').expect(404)
+    await request(server).patch('/api/health').expect(404)
+    await request(server).delete('/api/health').expect(404)
+    await request(server).get('/api/health/').expect(404)
+    await request(server).get('/API/HEALTH').expect(404)
+    await request(server).get('/api/%68ealth').expect(404)
+    await request(server).options('/api/health').expect(404)
+    await request(server).options('/api/health/').set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'GET').expect(404)
+    await request(server).options('/API/HEALTH').set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'GET').expect(404)
+    await request(server).options('/api/health').set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'GET')
+      .set('Access-Control-Request-Headers', 'Authorization').expect(404)
+    await request(server).options('/api/health').set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'POST').expect(404)
+    await request(server).options('/api/health').set('Origin', 'https://denied.example.test')
+      .set('Access-Control-Request-Method', 'GET').expect(404)
+  })
+})
 
 describe('NovaERP HTTP', () => {
   let app: NestExpressApplication

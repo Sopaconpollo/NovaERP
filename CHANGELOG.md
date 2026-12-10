@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 0.8.2
+
+- Preparación de una demo sin persistencia, con un único servicio Render Free y una PWA estática en Cloudflare Pages Free.
+- Configuración reproducible, exclusión de API en el alojamiento estático y en la precarga PWA, y aviso condicional de arranque en frío.
+- Guía de verificación, promoción y rollback manual.
+
 ## Fase 0.7.1
 
 - CI en GitHub Actions con jobs de backend, frontend y Playwright Chromium sobre Ubuntu y Node.js 24.

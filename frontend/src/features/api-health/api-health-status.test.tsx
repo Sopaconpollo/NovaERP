@@ -51,6 +51,28 @@ describe('Estado de la API', () => {
     expect(await apiStatus().findByText('Disponible')).toBeVisible()
   })
 
+  it('muestra una posible reactivación en línea sin iniciar otro intento', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    fetchRequest.mockResolvedValueOnce(new Response('<html></html>', {
+      headers: { 'Content-Type': 'text/html' },
+    }))
+    render(<ApiHealthStatus />)
+
+    expect(await apiStatus().findByText(/Si el servidor estuvo inactivo/)).toBeVisible()
+    expect(fetchRequest).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Volver a comprobar la API' })).toBeEnabled()
+  })
+
+  it('omite el aviso de reactivación cuando el navegador está sin conexión', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    fetchRequest.mockRejectedValueOnce(new TypeError('network down'))
+    render(<><ConnectivityIndicator /><ApiHealthStatus /></>)
+
+    expect(await apiStatus().findByText('No disponible')).toBeVisible()
+    expect(screen.getByText('Sin conexión')).toBeVisible()
+    expect(apiStatus().queryByText(/Si el servidor estuvo inactivo/)).not.toBeInTheDocument()
+  })
+
   it('mantiene la conectividad del navegador separada y descarta un éxito anterior al caer la red', async () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     const retry = Promise.withResolvers<Response>()

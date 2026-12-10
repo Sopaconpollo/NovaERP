@@ -6,6 +6,7 @@ export interface Environment {
   HOST: string
   CORS_ORIGINS: string[]
   SWAGGER_ENABLED: boolean
+  NOVAERP_DEMO_MODE: boolean
   NOVAERP_RUNTIME_URL?: string
   NOVAERP_NEON_RUNTIME_HOST?: string
 }
@@ -45,6 +46,10 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
     invalid('HOST', 'Usa localhost o una dirección IP.')
   }
 
+  const demo = raw.NOVAERP_DEMO_MODE ?? 'false'
+  if (demo !== 'true' && demo !== 'false') {
+    invalid('NOVAERP_DEMO_MODE', 'Usa true o false.')
+  }
   const swagger = raw.SWAGGER_ENABLED ?? String(mode === 'development')
   if (swagger !== 'true' && swagger !== 'false') invalid('SWAGGER_ENABLED', 'Usa true o false.')
   const defaultOrigins = mode === 'development' ? 'http://localhost:5173,http://127.0.0.1:5173' : ''
@@ -59,12 +64,13 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
     invalid('NOVAERP_NEON_RUNTIME_HOST', 'Usa el nombre del host de Neon.')
   }
   return {
-    ...(neonHost ? { NOVAERP_NEON_RUNTIME_HOST: neonHost } : {}),
-    ...(databaseUrl ? { NOVAERP_RUNTIME_URL: databaseUrl } : {}),
+    ...(demo === 'false' && neonHost ? { NOVAERP_NEON_RUNTIME_HOST: neonHost } : {}),
+    ...(demo === 'false' && databaseUrl ? { NOVAERP_RUNTIME_URL: databaseUrl } : {}),
     NODE_ENV: mode,
     PORT: Number(port),
     HOST: host,
     CORS_ORIGINS: parseOrigins(raw.CORS_ORIGINS ?? defaultOrigins),
-    SWAGGER_ENABLED: swagger === 'true',
+    SWAGGER_ENABLED: demo === 'false' && swagger === 'true',
+    NOVAERP_DEMO_MODE: demo === 'true',
   }
 }

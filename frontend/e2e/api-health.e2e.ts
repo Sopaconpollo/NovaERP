@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
@@ -33,12 +34,13 @@ test('comprueba NestJS real, reconexión, navegación por teclado y PWA offline'
     windowsHide: true,
     env: {
       ...process.env,
-      NODE_ENV: 'test',
+      NODE_ENV: 'production',
+      NOVAERP_DEMO_MODE: 'true',
       HOST: '127.0.0.1',
       PORT: new URL(apiOrigin).port,
       CORS_ORIGINS: baseURL,
-      SWAGGER_ENABLED: 'false',
-      NOVAERP_RUNTIME_URL: '',
+      SWAGGER_ENABLED: 'true',
+      NOVAERP_RUNTIME_URL: 'invalid-demo-guard-test',
     },
     stdio: ['ignore', 'inherit', 'inherit'],
   })
@@ -59,6 +61,13 @@ test('comprueba NestJS real, reconexión, navegación por teclado y PWA offline'
       }
     }, { timeout: 30_000 }).toBe(200)
 
+    expect((await fetch(apiOrigin + '/api/docs')).status).toBe(404)
+    expect((await fetch(apiOrigin + '/api/health', { method: 'POST' })).status).toBe(404)
+    const manifest = await (await page.request.get('/manifest.webmanifest')).json()
+    expect(manifest).toMatchObject({ name: 'NovaERP', display: 'standalone', start_url: '/' })
+    await page.goto('/ventas')
+    await expect(page.getByRole('heading', { level: 1, name: 'Ventas' })).toBeVisible()
+    await page.goto('/')
     await page.evaluate(async () => { await navigator.serviceWorker.ready })
     await page.reload()
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
@@ -106,5 +115,30 @@ test('comprueba NestJS real, reconexión, navegación por teclado y PWA offline'
     await expect(page.goto('/api/health')).rejects.toThrow(/net::ERR_/)
   } finally {
     await stopApi(api)
+  }
+})
+
+test('una segunda versión de la PWA espera confirmación antes de activarse', async ({ page }) => {
+  const workerFile = fileURLToPath(new URL('../.playwright/dist/sw.js', import.meta.url))
+  const worker = await readFile(workerFile, 'utf8')
+
+  await page.goto('/')
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+
+  try {
+    await writeFile(workerFile, worker + '\n// Nueva revisión local para la prueba de actualización.\n')
+    await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update() })
+    const update = page.getByRole('button', { name: 'Actualizar', exact: true })
+    await expect(update).toBeVisible()
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state)).toBe('installed')
+    const reloaded = page.waitForEvent('load')
+    await update.click()
+    await reloaded
+    await expect(update).toHaveCount(0)
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting)).toBeNull()
+  } finally {
+    await writeFile(workerFile, worker)
   }
 })

@@ -9,6 +9,7 @@ type Result = { attempt: number; available: true } | {
   attempt: number
   available: false
   detail: string
+  suggestRetry: boolean
 }
 
 function explainFailure(error: unknown): string {
@@ -41,7 +42,13 @@ export function ApiHealthStatus() {
       },
       (error: unknown) => {
         if (!controller.signal.aborted) {
-          setResult({ attempt, available: false, detail: explainFailure(error) })
+          setResult({
+            attempt,
+            available: false,
+            detail: explainFailure(error),
+            suggestRetry: navigator.onLine && error instanceof ApiError
+              && ['network', 'timeout', 'http', 'response'].includes(error.kind),
+          })
         }
       },
     )
@@ -62,7 +69,14 @@ export function ApiHealthStatus() {
             {status}
           </p>
           {current && !current.available && (
-            <p className="text-sm text-nova-ink">{current.detail}</p>
+            <>
+              <p className="text-sm text-nova-ink">{current.detail}</p>
+              {current.suggestRetry && (
+                <p className="text-sm text-nova-muted">
+                  Si el servidor estuvo inactivo, puede tardar en reactivarse. Espera un momento y vuelve a comprobar.
+                </p>
+              )}
+            </>
           )}
         </div>
         <p className="text-sm text-nova-muted">Resultado de la comprobación del servicio HTTP.</p>
