@@ -8,6 +8,7 @@ describe('validateEnvironment', () => {
       PORT: 3000,
       CORS_ORIGINS: ['http://localhost:5173', 'http://127.0.0.1:5173'],
       SWAGGER_ENABLED: true,
+      NOVAERP_DEMO_MODE: false,
     })
   })
 
@@ -31,7 +32,18 @@ describe('validateEnvironment', () => {
       HOST: '::1',
       CORS_ORIGINS: ['https://app.example.test'],
       SWAGGER_ENABLED: true,
+      NOVAERP_DEMO_MODE: false,
     })
+  })
+
+  it('keeps the demo configuration independent of persistence and Swagger', () => {
+    const config = validateEnvironment({
+      NODE_ENV: 'production', NOVAERP_DEMO_MODE: 'true', SWAGGER_ENABLED: 'true',
+      NOVAERP_RUNTIME_URL: 'unexpected', NOVAERP_NEON_RUNTIME_HOST: 'unexpected',
+    })
+    expect(config).toMatchObject({ NOVAERP_DEMO_MODE: true, SWAGGER_ENABLED: false })
+    expect(config).not.toHaveProperty('NOVAERP_RUNTIME_URL')
+    expect(config).not.toHaveProperty('NOVAERP_NEON_RUNTIME_HOST')
   })
 
   it.each([
@@ -41,6 +53,7 @@ describe('validateEnvironment', () => {
     ['PORT', '2.5'],
     ['HOST', 'https://localhost'],
     ['SWAGGER_ENABLED', '1'],
+    ['NOVAERP_DEMO_MODE', 'enabled-on-accident'],
     ['CORS_ORIGINS', '*'],
     ['CORS_ORIGINS', 'https://user:secret@example.test'],
     ['CORS_ORIGINS', 'https://example.test/path'],

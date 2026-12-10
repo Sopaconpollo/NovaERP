@@ -9,7 +9,7 @@ export class DatabaseService implements OnModuleDestroy {
 
   constructor() {
     const connectionString = process.env.NOVAERP_RUNTIME_URL
-    if (!connectionString) return
+    if (process.env.NOVAERP_DEMO_MODE === 'true' || !connectionString) return
     try {
       const url = new URL(connectionString)
       const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)

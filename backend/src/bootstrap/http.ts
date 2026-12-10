@@ -18,7 +18,23 @@ export function configureHttp(app: INestApplication, config: ConfigService<Envir
   })
   app.use(helmet())
   const origins = new Set(config.get('CORS_ORIGINS', { infer: true }))
+  const demo = config.get('NOVAERP_DEMO_MODE', { infer: true })
+  if (demo) {
+    app.use((request: Request, response: Response, next: NextFunction) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const requestedHeaders = request.get('Access-Control-Request-Headers')?.split(',')
+      const preflight = request.method === 'OPTIONS'
+        && (requestedHeaders?.every((header) => header.trim().toLowerCase() === 'accept') ?? true)
+        && origins.has(request.get('Origin') ?? '')
+        && request.get('Access-Control-Request-Method') === 'GET'
+      if (request.path !== '/api/health' || (request.method !== 'GET' && !preflight)) {
+        return next(new HttpException('Recurso no encontrado', 404))
+      }
+      next()
+    })
+  }
   app.enableCors({
+    ...(demo ? { methods: ['GET'], allowedHeaders: ['Accept'], maxAge: 0 } : {}),
     origin: (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) => callback(null, origin !== undefined && origins.has(origin)),
     credentials: false,
   })

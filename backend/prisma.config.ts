@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs'
 import { loadEnvFile } from 'node:process'
 import { defineConfig } from 'prisma/config'
 
+const demo = process.env.NOVAERP_DEMO_MODE === 'true'
 for (const file of ['.env.local', '.env']) {
-  if (existsSync(file)) loadEnvFile(file)
+  if (!demo && existsSync(file)) loadEnvFile(file)
 }
 
 function migrationUrl(value: string | undefined, databases: string[], name: string): string | undefined {
@@ -26,8 +27,8 @@ function migrationUrl(value: string | undefined, databases: string[], name: stri
   throw new Error(`Configuración inválida en ${name}.`)
 }
 
-const url = migrationUrl(process.env.NOVAERP_MIGRATION_URL, ['/novaerp_dev', '/novaerp_test'], 'NOVAERP_MIGRATION_URL')
-const shadowDatabaseUrl = migrationUrl(process.env.NOVAERP_SHADOW_URL, ['/novaerp_shadow'], 'NOVAERP_SHADOW_URL')
+const url = migrationUrl(demo ? undefined : process.env.NOVAERP_MIGRATION_URL, ['/novaerp_dev', '/novaerp_test'], 'NOVAERP_MIGRATION_URL')
+const shadowDatabaseUrl = migrationUrl(demo ? undefined : process.env.NOVAERP_SHADOW_URL, ['/novaerp_shadow'], 'NOVAERP_SHADOW_URL')
 if (url && shadowDatabaseUrl && new URL(url).hostname.endsWith('.neon.tech')
   && new URL(url).hostname === new URL(shadowDatabaseUrl).hostname) {
   throw new Error('La base shadow de Neon requiere un endpoint distinto.')

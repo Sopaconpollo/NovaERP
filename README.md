@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-**Fase 0.7.1 — Integración continua.** El frontend PWA está integrado y el backend local expone un endpoint de salud y documentación OpenAPI. La Fase 0.5 usa Neon PostgreSQL para el desarrollo y las pruebas de persistencia. La CI de esta fase queda pendiente de revisión y de su primera ejecución en GitHub. La exposición pública, el uso de datos empresariales reales, la autenticación y las funcionalidades de negocio siguen fuera del alcance.
+**Fase 0.8.2 — Preparación de despliegue.** NovaERP CI ya pasó en `main` y la rama está protegida. La preparación de Cloudflare Pages Free y Render Free está descrita en la [guía de despliegue](docs/deployment.md). La demo todavía requiere autorización de publicación. Neon se reserva para desarrollo y testing y la demo se ejecuta sin base de datos.
 
 ## Propósito
 

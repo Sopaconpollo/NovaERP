@@ -6,7 +6,7 @@ Repositorio: `https://github.com/Sopaconpollo/NovaERP.git`. Al iniciar la Fase 0
 
 ## Ramas
 
-- `main`: rama principal con revisión de PR como política. La protección automática queda pendiente de activación. El commit fundacional se realizó directamente por autorización excepcional; en adelante solo recibe cambios mediante PR revisada y aprobada.
+- `main`: rama principal con revisión de PR como política. El ruleset [Protect main](https://github.com/Sopaconpollo/NovaERP/rules/29161082) está activo únicamente para `main`. Exige PR, la rama actualizada y los tres checks de GitHub Actions. Bloquea eliminación y force push. El commit fundacional se realizó directamente por autorización excepcional; en adelante solo recibe cambios mediante PR revisada y aprobada.
 - `feature/*`: una rama por unidad de trabajo (ejemplo: `feature/project-foundation`).
 - No se realizan `push`, `merge` ni commits sin aprobación del supervisor de arquitectura.
 - No crear repositorios remotos duplicados.
@@ -84,9 +84,13 @@ También puedes usar Microsoft Edge instalado asignando `PLAYWRIGHT_CHANNEL=msed
 
 Desde `backend/` ejecutar `npm ci`, `npm run db:validate` y `npm run db:generate` antes de compilar. Las migraciones y las pruebas de PostgreSQL requieren ejecución explícita. Seguir la [guía de persistencia](../database/README.md) y usar las bases Neon dedicadas y las credenciales del rol correspondiente.
 
+## Preparación de despliegue
+
+La publicación de la demo requiere autorización independiente. Consulta los [pasos de promoción, verificación y rollback](deployment.md). Mantén los despliegues automáticos deshabilitados y la demo sin credenciales de Neon.
+
 ## CI en GitHub Actions
 
-El workflow `NovaERP CI` se ejecuta en PR hacia `main` y en push a `main`. Usa Ubuntu 24.04 y Node.js 24 desde `.nvmrc`. Cada job instala sus paquetes con los lockfiles y ejecuta en un runner independiente. Los SHA de las acciones oficiales están fijados. El token tiene acceso de lectura y `checkout` no deja credenciales en Git.
+El workflow `NovaERP CI` se ejecuta en PR hacia `main` y en push a `main`. Los tres jobs pasaron en la [ejecución de referencia de main](https://github.com/Sopaconpollo/NovaERP/actions/runs/48444001997). Usa Ubuntu 24.04 y Node.js 24 desde `.nvmrc`. Cada job instala sus paquetes con los lockfiles y ejecuta en un runner independiente. Los SHA de las acciones oficiales están fijados. El token tiene acceso de lectura y `checkout` no deja credenciales en Git.
 
 | Job | Depende de | Verifica | Límite |
 | --- | --- | --- | --- |
