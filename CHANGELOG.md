@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 0.7.1
+
+- CI en GitHub Actions con jobs de backend, frontend y Playwright Chromium sobre Ubuntu y Node.js 24.
+- Auditorías de producción bloqueantes y propuesta de ejecución aislada de las pruebas Neon.
+
 ## Fase 0.6.2
 
 - Vite valida la URL pública en todos los modos de compilación. La limpieza de Playwright admite fallos al iniciar NestJS. El cliente distingue un corte durante la descarga de un JSON inválido.

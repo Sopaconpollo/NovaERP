@@ -69,6 +69,8 @@ docs/       documentación del producto y del proyecto
 
 ### Verificación local y dependencias
 
+El recuento de auditoría de esta sección es histórico. La [auditoría de CI](development-workflow.md#auditoría-de-dependencias-de-ci) documenta los avisos actuales y los rangos bloqueados.
+
 - Backend verificado con Node 24.18.0 y npm 11.16.0. Pasaron instalación reproducible, lint, comprobación de tipos, compilación, 14 pruebas unitarias y 14 E2E. El reporte integrado cubre el 98.34% de líneas y el 92.22% de ramas. El arranque de `main.ts` se verifica por separado con el proceso compilado.
 - La auditoría del backend reportó diez entradas moderadas de desarrollo y cero al excluir desarrollo. Las entradas representan dos avisos directos y ocho paquetes señalados por dependencia transitiva.
   - `glob@10.5.0` entra por `jest@30.4.2` → `@jest/core@30.4.2` → `@jest/reporters@30.4.1`, `jest-config@30.4.2` o `jest-runtime@30.4.2` → `glob`. Las tres rutas requieren `glob@^10.5.0`. El aviso [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) indica correcciones en 13.0.7 y 14.0.2 para sus respectivas ramas.
@@ -92,7 +94,7 @@ Neon hospeda PostgreSQL 18 en tres ramas dedicadas. Prisma Migrate usa endpoints
 ## Integración y despliegue
 
 - API documentada con OpenAPI/Swagger.
-- GitHub Actions se pospone a una fase posterior de infraestructura.
+- GitHub Actions valida backend, frontend y navegador en Ubuntu. Los jobs ordinarios no acceden a Neon ni despliegan aplicaciones. Consulta el [flujo de CI](development-workflow.md#ci-en-github-actions).
 - Docker pospuesto hasta la fase de infraestructura de base de datos.
 
 ## Explícitamente fuera de alcance
